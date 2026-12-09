@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/build-manual-snapshot.ts",
+    "manual:snapshot": "tsx scripts/build-manual-snapshot.ts",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

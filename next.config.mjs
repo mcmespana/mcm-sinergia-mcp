@@ -4,7 +4,7 @@ const nextConfig = {
   serverExternalPackages: ['mysql2'],
   // La guía de campos local (si la hay) se lee del disco en tiempo de ejecución.
   outputFileTracingIncludes: {
-    '/api/mcp': ['./guia/CAMPOS-RESUMEN.md'],
+    '/api/mcp': ['./guia/CAMPOS-RESUMEN.md', './.generated/manual.json'],
   },
 }
 

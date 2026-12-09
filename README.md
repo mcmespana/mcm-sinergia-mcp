@@ -69,13 +69,16 @@ generador (`npm run guide:generate`). Todo en [`guia/README.md`](guia/README.md)
 
 Cómo funciona:
 
-- El índice sale **en vivo** de las páginas *Manual de SinergiaCRM* y *Manual de
-  SinergiaDA* de la wiki (API MediaWiki pública, sin login). Si SinergiaTIC añade
-  una página al manual, aparece sola.
+- El índice sale de las páginas *Manual de SinergiaCRM* y *Manual de
+  SinergiaDA* de la wiki (API MediaWiki pública, sin login). **Se descarga y se
+  convierte una vez, al desplegar** (`prebuild` → `.generated/manual.json`): el
+  manual se actualiza con cada despliegue, no solo. Si SinergiaTIC añade una
+  página, hace falta un redeploy. Si el build no llega a la wiki, no pasa nada:
+  se lee en vivo como antes.
 - De cada página se lee la traducción `/es`; si no existe, la original.
 - La búsqueda de la propia wiki no devuelve resultados, así que el servidor
-  descarga las ~100 páginas de los manuales (unas pocas peticiones por lotes,
-  ~5 s) la primera vez que se busca, y las guarda en memoria **6 horas**.
+  usa las ~100 páginas de la instantánea del build (sin ella, las descarga en
+  vivo la primera vez, ~5 s, y las guarda en memoria **6 horas**).
   `docs_read` siempre lee la página en vivo.
 - Si la wiki no responde, las tools devuelven un error que lo explica (en vez de
   que el modelo se invente la respuesta); si había una copia en memoria se usa

@@ -9,6 +9,8 @@
  *   (unas pocas peticiones por lotes) y se cachean en memoria unas horas.
  */
 
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { WikiError, getWikiBaseUrl, pageUrl, wikiApi } from './client'
 import {
   type IndexEntry,
@@ -240,7 +242,49 @@ async function loadIndex(): Promise<ManualIndex[]> {
   })
 }
 
+// ---------------------------------------------------------------------------
+// Instantánea generada al desplegar (npm run manual:snapshot, en prebuild)
+// ---------------------------------------------------------------------------
+
+/**
+ * Descargar y convertir ~100 páginas de wikitexto gasta segundos de CPU en cada
+ * arranque en frío. Por eso se hace UNA vez, al construir el despliegue, y el
+ * resultado viaja en el paquete. El manual se actualiza, pues, al desplegar.
+ * Si no hay instantánea (desarrollo, build sin red), se lee en vivo como antes.
+ */
+export const SNAPSHOT_PATH = path.join('.generated', 'manual.json')
+
+interface ManualSnapshot {
+  generado: string
+  indexes: ManualIndex[]
+  corpus: Corpus
+}
+
+let snapshot: ManualSnapshot | null | undefined
+
+function loadSnapshot(): ManualSnapshot | null {
+  if (snapshot !== undefined) return snapshot
+  try {
+    const parsed = JSON.parse(readFileSync(path.join(process.cwd(), SNAPSHOT_PATH), 'utf8')) as ManualSnapshot
+    snapshot = parsed.indexes?.length && parsed.corpus?.docs?.length ? parsed : null
+  } catch {
+    snapshot = null
+  }
+  return snapshot
+}
+
+/** Descarga en vivo índice y corpus (lo usa el script del build). */
+export async function buildSnapshot(): Promise<ManualSnapshot> {
+  const indexes = await loadIndex()
+  indexCache.value = indexes
+  indexCache.loadedAt = Date.now()
+  const corpus = await loadCorpus()
+  return { generado: new Date().toISOString(), indexes, corpus }
+}
+
 export async function getIndex(): Promise<{ value: ManualIndex[]; stale: boolean }> {
+  const snap = loadSnapshot()
+  if (snap) return { value: snap.indexes, stale: false }
   return cached(indexCache, loadIndex)
 }
 
@@ -291,6 +335,8 @@ async function loadCorpus(): Promise<Corpus> {
 }
 
 export async function getCorpus(): Promise<{ value: Corpus; stale: boolean }> {
+  const snap = loadSnapshot()
+  if (snap) return { value: snap.corpus, stale: false }
   const result = await cached(corpusCache, loadCorpus)
   if (!result.stale && result.value.failed.length > 0) {
     corpusCache.loadedAt = Math.min(
@@ -551,7 +597,18 @@ export interface DocsHealth {
 }
 
 /** Comprueba en vivo (sin caché) que la wiki responde y que los índices se pueden leer. */
+/** Un sondeo repetido no vuelve a la wiki durante este tiempo. */
+const HEALTH_CACHE_MS = 5 * 60 * 1000
+let lastHealth: { at: number; value: DocsHealth } | undefined
+
 export async function checkDocsHealth(): Promise<DocsHealth> {
+  if (lastHealth && Date.now() - lastHealth.at < HEALTH_CACHE_MS) return lastHealth.value
+  const value = await checkDocsHealthLive()
+  lastHealth = { at: Date.now(), value }
+  return value
+}
+
+async function checkDocsHealthLive(): Promise<DocsHealth> {
   const started = Date.now()
   try {
     const indexes = await loadIndex()

@@ -20,7 +20,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 /** Lo que tarda en volver a leerse la guía (se cambia poco). */
-const CACHE_MS = 10 * 60 * 1000
+const CACHE_MS = 60 * 60 * 1000
 const FETCH_TIMEOUT_MS = 10_000
 /** Tope para no meter en el contexto algo que no es una guía. */
 const MAX_GUIDE_CHARS = 200_000
