@@ -71,7 +71,7 @@ Cómo funciona:
 
 - El índice sale de las páginas *Manual de SinergiaCRM* y *Manual de
   SinergiaDA* de la wiki (API MediaWiki pública, sin login). **Se descarga y se
-  convierte una vez, al desplegar** (`prebuild` → `.generated/manual.json`): el
+  convierte una vez, al desplegar** (`prebuild` → `generated/manual.json`): el
   manual se actualiza con cada despliegue, no solo. Si SinergiaTIC añade una
   página, hace falta un redeploy. Si el build no llega a la wiki, no pasa nada:
   se lee en vivo como antes.

@@ -20,4 +20,4 @@ yarn-error.log*
 guia/CAMPOS-RESUMEN.md
 
 # Instantánea del manual de la wiki, generada en el build (prebuild)
-.generated/
+generated/

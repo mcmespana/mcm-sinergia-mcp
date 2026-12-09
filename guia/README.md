@@ -20,7 +20,7 @@ La guía es **de tu organización, no de este repo**: este repo se puede copiar 
 2. **Complétala a mano**: qué es cada campo, las claves de cada desplegable (Studio → el desplegable), qué NO
    usar y las trampas que ya os han mordido. Borra lo que no uséis: más corta = más útil.
 3. **Publícala** donde la mantengáis (lo normal, en el repo de vuestra documentación) y pon su URL «raw» en
-   `CRM_FIELDS_GUIDE_URL`. Así se actualiza sin redesplegar (caché de 10 minutos). Si preferís tenerla aquí, dejadla en
+   `CRM_FIELDS_GUIDE_URL`. Así se actualiza sin redesplegar (caché de 1 hora). Si preferís tenerla aquí, dejadla en
    `guia/CAMPOS-RESUMEN.md` y quitad esa línea del `.gitignore`.
 4. **Compruébala**: `npm run test:guide -- Contacts` (dice de dónde la lee, qué módulos tiene y si tiene buena forma).
 

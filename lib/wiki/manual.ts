@@ -252,7 +252,7 @@ async function loadIndex(): Promise<ManualIndex[]> {
  * resultado viaja en el paquete. El manual se actualiza, pues, al desplegar.
  * Si no hay instantánea (desarrollo, build sin red), se lee en vivo como antes.
  */
-export const SNAPSHOT_PATH = path.join('.generated', 'manual.json')
+export const SNAPSHOT_PATH = path.join('generated', 'manual.json')
 
 interface ManualSnapshot {
   generado: string
