@@ -268,7 +268,7 @@ curl -s -X POST http://localhost:3000/api/mcp \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
 ```
 
-Otros comandos: `npm run typecheck`, `npm run build`.
+Otros comandos: `npm run typecheck`, `npm run build` (antes descarga la instantánea del manual; a mano, `npm run manual:snapshot`), `npm run test:guide` y `npm run guide:generate` (ver [`guia/README.md`](guia/README.md)).
 
 ---
 
@@ -277,7 +277,7 @@ Otros comandos: `npm run typecheck`, `npm run build`.
 1. Importa el repositorio en Vercel (Next.js se detecta solo).
 2. **Settings → Environment Variables**: añade las variables de la tabla
    anterior y márcalas como *Sensitive*.
-3. Despliega. El endpoint queda en `https://<tu-deploy>.vercel.app/api/mcp` (o en el dominio que condifures)
+3. Despliega (`vercel.json` fija la región `fra1`). El endpoint queda en `https://<tu-deploy>.vercel.app/api/mcp` (o en el dominio que condifures)
 
 Notas sueltas:
 
@@ -383,10 +383,14 @@ lib/
   db/client.ts           Conexión MySQL, validación de solo lectura y límites
   field-chunk.ts         Lectura troceada de campos largos y HTML → texto
   oauth/tokens.ts        Firma y verificación HMAC de los artefactos OAuth
+  oauth/urls.ts          URLs públicas que anuncia el servidor (usa PUBLIC_BASE_URL)
   sinergia/auth.ts       OAuth2 contra el CRM: login, refresh y caché de token
   sinergia/client.ts     Cliente HTTP de la API V8, errores y reintento en 401
   sinergia/query.ts      Filtros estructurados, orden, paginación, validaciones
   sinergia/flatten.ts    Aplanado de JSON:API a respuestas compactas
+  sinergia/operations.ts Operaciones de alto nivel sobre la API V8 que usan las tools
+  sinergia/errors.ts     Errores del cliente de la API
+  sinergia/types.ts      Tipos de la API V8
   wiki/client.ts         Cliente de la API MediaWiki y errores de "wiki no accesible"
   wiki/wikitext.ts       Índice del manual, wikitexto → markdown, secciones
   wiki/manual.ts         Descarga por lotes, caché, búsqueda y lectura de páginas
@@ -396,6 +400,7 @@ scripts/test-docs.ts     Smoke test de la documentación
 scripts/test-db.ts       Smoke test de la conexión a la BBDD
 scripts/test-guide.ts    Comprueba la guía de campos (fuente, módulos, forma)
 scripts/generate-fields-guide.ts  Borrador de la guía desde la API V8
+scripts/build-manual-snapshot.ts  Descarga el manual de la wiki a generated/manual.json (prebuild)
 guia/README.md           Cómo montar la guía de campos de tu organización
 ```
 
